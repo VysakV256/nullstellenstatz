@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="700" viewBox="0 0 900 700">
+<rect width="100%" height="100%" fill="white"/>
+<text x="20" y="34" font-size="24" font-family="Helvetica, Arial, sans-serif">Nullstellensatz Zero-Set Geometry by Legislative Year</text>
+<line x1="80" y1="620" x2="820" y2="620" stroke="#999" />
+<line x1="80" y1="80" x2="80" y2="620" stroke="#999" />
+<polyline fill="none" stroke="#2b6cb0" stroke-width="2" points="270.2372129302376,110.56393888566998 820.0,245.55323415221562 249.7995325027928,416.08399875929103 88.10896241999383,620.0 426.07202185748696,446.43245834064766 472.56368020878847,390.1720701867699 404.12670219196514,440.1708591006925 80.0,80.0 340.85364543377995,168.5497496610643 209.10743027663688,201.48123318997938" />
+<text x="450.0" y="676" text-anchor="middle" font-size="14" font-family="Helvetica, Arial, sans-serif">principal axis 1</text>
+<text x="26" y="350.0" transform="rotate(-90 26,350.0)" text-anchor="middle" font-size="14" font-family="Helvetica, Arial, sans-serif">principal axis 2</text>
+<circle cx="270.2372129302376" cy="110.56393888566998" r="7" fill="#d94841" />
+<text x="280.2372129302376" y="100.56393888566998" font-size="12" font-family="Helvetica, Arial, sans-serif">2016: transparency, safety</text>
+<circle cx="820.0" cy="245.55323415221562" r="7" fill="#d94841" />
+<text x="830.0" y="235.55323415221562" font-size="12" font-family="Helvetica, Arial, sans-serif">2017: prosperity, justice</text>
+<circle cx="249.7995325027928" cy="416.08399875929103" r="7" fill="#d94841" />
+<text x="259.7995325027928" y="406.08399875929103" font-size="12" font-family="Helvetica, Arial, sans-serif">2018: justice, sustainability</text>
+<circle cx="88.10896241999383" cy="620.0" r="7" fill="#d94841" />
+<text x="98.10896241999383" y="610.0" font-size="12" font-family="Helvetica, Arial, sans-serif">2019: sustainability, transparency</text>
+<circle cx="426.07202185748696" cy="446.43245834064766" r="7" fill="#d94841" />
+<text x="436.07202185748696" y="436.43245834064766" font-size="12" font-family="Helvetica, Arial, sans-serif">2020: prosperity, sustainability</text>
+<circle cx="472.56368020878847" cy="390.1720701867699" r="7" fill="#d94841" />
+<text x="482.56368020878847" y="380.1720701867699" font-size="12" font-family="Helvetica, Arial, sans-serif">2021: prosperity, safety</text>
+<circle cx="404.12670219196514" cy="440.1708591006925" r="7" fill="#d94841" />
+<text x="414.12670219196514" y="430.1708591006925" font-size="12" font-family="Helvetica, Arial, sans-serif">2022: sustainability, prosperity</text>
+<circle cx="80.0" cy="80.0" r="7" fill="#d94841" />
+<text x="90.0" y="70.0" font-size="12" font-family="Helvetica, Arial, sans-serif">2023: transparency, justice</text>
+<circle cx="340.85364543377995" cy="168.5497496610643" r="7" fill="#d94841" />
+<text x="350.85364543377995" y="158.5497496610643" font-size="12" font-family="Helvetica, Arial, sans-serif">2024: safety, prosperity</text>
+<circle cx="209.10743027663688" cy="201.48123318997938" r="7" fill="#d94841" />
+<text x="219.10743027663688" y="191.48123318997938" font-size="12" font-family="Helvetica, Arial, sans-serif">2025: autonomy, transparency</text>
+</svg>

@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Liberty Utopia Nullstellensatz</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --bg-soft: #0d1d34;
+      --panel: rgba(6, 13, 25, 0.58);
+      --panel-strong: rgba(7, 15, 28, 0.78);
+      --line: rgba(136, 180, 255, 0.18);
+      --line-strong: rgba(136, 180, 255, 0.34);
+      --text: #edf4ff;
+      --muted: #98acd0;
+      --gold: #f2d49b;
+      --sky: #8fd3ff;
+      --mint: #8bf5d2;
+      --rose: #ff8eb8;
+      --amber: #ffbb72;
+      --shadow: 0 28px 80px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(84, 164, 255, 0.28), transparent 24%),
+        radial-gradient(circle at 82% 14%, rgba(255, 211, 132, 0.18), transparent 20%),
+        radial-gradient(circle at 50% 72%, rgba(120, 255, 226, 0.10), transparent 24%),
+        linear-gradient(180deg, #020812 0%, #07111f 34%, #09182c 100%);
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 38%, transparent 88%);
+      opacity: 0.3;
+    }
+
+    .shell {
+      width: min(1340px, calc(100vw - 28px));
+      margin: 16px auto 36px;
+    }
+
+    .hero {
+      min-height: min(92svh, 920px);
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: end;
+      padding: 34px 0 24px;
+    }
+
+    .hero-copy {
+      padding: 18px 4px 18px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 12px;
+      border: 1px solid rgba(143, 211, 255, 0.24);
+      border-radius: 999px;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--sky);
+      background: rgba(10, 26, 52, 0.42);
+      backdrop-filter: blur(12px);
+    }
+
+    h1 {
+      margin: 20px 0 0;
+      max-width: 10ch;
+      font-size: clamp(3.2rem, 8vw, 7.2rem);
+      line-height: 0.92;
+      font-weight: 600;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+
+    .hero p {
+      max-width: 64ch;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .hero-emphasis {
+      color: var(--gold);
+    }
+
+    .hero-visual {
+      position: relative;
+      min-height: 520px;
+      padding: 24px;
+      border: 1px solid rgba(143, 211, 255, 0.16);
+      background:
+        radial-gradient(circle at 20% 25%, rgba(144, 211, 255, 0.22), transparent 20%),
+        radial-gradient(circle at 70% 20%, rgba(255, 187, 114, 0.20), transparent 23%),
+        radial-gradient(circle at 50% 74%, rgba(139, 245, 210, 0.18), transparent 28%),
+        linear-gradient(160deg, rgba(8, 15, 31, 0.82), rgba(9, 24, 44, 0.48));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero-visual::before,
+    .hero-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(143, 211, 255, 0.16);
+    }
+
+    .hero-visual::before {
+      width: 560px;
+      height: 560px;
+      right: -180px;
+      top: -120px;
+    }
+
+    .hero-visual::after {
+      width: 360px;
+      height: 360px;
+      left: -100px;
+      bottom: -90px;
+    }
+
+    .stat-cloud {
+      position: absolute;
+      inset: 24px;
+      display: grid;
+      align-content: space-between;
+    }
+
+    .constellation {
+      display: grid;
+      gap: 16px;
+      justify-items: end;
+    }
+
+    .constellation .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .pill {
+      padding: 10px 14px;
+      border: 1px solid rgba(143, 211, 255, 0.15);
+      border-radius: 999px;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: rgba(7, 18, 35, 0.55);
+      backdrop-filter: blur(14px);
+    }
+
+    .big-number {
+      display: grid;
+      gap: 12px;
+      align-self: end;
+      justify-items: start;
+    }
+
+    .big-number strong {
+      display: block;
+      font-size: clamp(4rem, 10vw, 7rem);
+      line-height: 0.86;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    .big-number span {
+      max-width: 24ch;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      position: relative;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), transparent 32%);
+    }
+
+    .controls {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .controls h2,
+    .display h2,
+    .detail h2 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--sky);
+    }
+
+    .controls p,
+    .detail p,
+    .metric-card span,
+    .legend,
+    .subtle {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .control-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    label {
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #b8c6df;
+    }
+
+    input[type="month"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(7, 18, 35, 0.72);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line);
+      background: rgba(7, 18, 35, 0.72);
+    }
+
+    .segmented button {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 10px;
+      cursor: pointer;
+      font: inherit;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.76rem;
+      transition: background 160ms ease, color 160ms ease;
+    }
+
+    .segmented button:last-child {
+      border-right: 0;
+    }
+
+    .segmented button.active {
+      background: linear-gradient(135deg, rgba(143, 211, 255, 0.18), rgba(255, 187, 114, 0.14));
+      color: var(--text);
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .metric-card {
+      padding: 14px;
+      border: 1px solid rgba(143, 211, 255, 0.12);
+      background: rgba(7, 18, 35, 0.58);
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 1.5rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .display {
+      display: grid;
+      gap: 18px;
+    }
+
+    .theater {
+      padding: 22px;
+      min-height: 470px;
+    }
+
+    .theater-header,
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    canvas {
+      width: 100%;
+      display: block;
+      border: 1px solid rgba(143, 211, 255, 0.08);
+      background:
+        radial-gradient(circle at 18% 18%, rgba(143, 211, 255, 0.08), transparent 26%),
+        linear-gradient(180deg, rgba(5, 12, 22, 0.96), rgba(4, 10, 20, 0.82));
+    }
+
+    .detail {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+
+    .detail-card {
+      padding: 16px;
+      border: 1px solid rgba(143, 211, 255, 0.12);
+      background: var(--panel-strong);
+    }
+
+    .value-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .value-row {
+      display: grid;
+      grid-template-columns: 110px 1fr 48px;
+      gap: 12px;
+      align-items: center;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.88rem;
+    }
+
+    .value-bar {
+      height: 10px;
+      background: rgba(255,255,255,0.06);
+      overflow: hidden;
+    }
+
+    .value-bar span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--sky), var(--gold));
+    }
+
+    .topology-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-family: "Avenir Next", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 0.82rem;
+    }
+
+    .topology-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(7, 18, 35, 0.48);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 1080px) {
+      .hero,
+      .workspace,
+      .detail {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100vw - 18px, 100%);
+      }
+
+      .hero {
+        gap: 18px;
+      }
+
+      .metric-grid,
+      .range-row {
+        grid-template-columns: 1fr;
+      }
+
+      .theater,
+      .controls,
+      .detail {
+        padding: 16px;
+      }
+
+      .value-row {
+        grid-template-columns: 92px 1fr 42px;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Liberty-First Topological Governance</div>
+        <h1>Nullstellensatz Utopia Atlas</h1>
+        <p>
+          This explorer reframes American legislation as a field of value-ideals stretched across time.
+          Each date resolves to a <span class="hero-emphasis">zero-set topology</span>: a geometry where
+          liberty, dignity, safety, sustainability, autonomy, equity, transparency, prosperity, and justice
+          cohere into the future each era appears to seek.
+        </p>
+        <p>
+          Choose a date range from <span class="hero-emphasis">January 1950</span> to the current month,
+          then switch the plotting grain between month, year, and decade. The topological field, the
+          relation map, and the value manifold all update together.
+        </p>
+      </div>
+
+      <div class="hero-visual panel">
+        <div class="stat-cloud">
+          <div class="constellation">
+            <div class="row">
+              <div class="pill">Liberty bias</div>
+              <div class="pill">Future utopia styling</div>
+            </div>
+            <div class="row">
+              <div class="pill">Topologies in relation</div>
+              <div class="pill">Month / Year / Decade</div>
+            </div>
+            <div class="row">
+              <div class="pill">1950 → current day</div>
+              <div class="pill">Nullstellenstatz field</div>
+            </div>
+          </div>
+          <div class="big-number">
+            <strong id="heroRange">1950-2026</strong>
+            <span>
+              A speculative-but-structured legislative geometry with monthly interpolation across historical eras.
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <aside class="panel controls">
+        <div>
+          <h2>Control Deck</h2>
+          <p>Scrub the constitutional horizon, then decide how finely the topology should be sampled.</p>
+        </div>
+
+        <div class="range-row">
+          <div class="control-group">
+            <label for="startMonth">Start</label>
+            <input id="startMonth" type="month" min="1950-01" />
+          </div>
+          <div class="control-group">
+            <label for="endMonth">End</label>
+            <input id="endMonth" type="month" min="1950-01" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Plot Granularity</label>
+          <div class="segmented" id="granularitySwitch">
+            <button data-grain="month" class="active">Month</button>
+            <button data-grain="year">Year</button>
+            <button data-grain="decade">Decade</button>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-card">
+            <strong id="pointCount">0</strong>
+            <span>topologies in current window</span>
+          </div>
+          <div class="metric-card">
+            <strong id="libertyMean">0.00</strong>
+            <span>mean liberty load</span>
+          </div>
+          <div class="metric-card">
+            <strong id="utopiaDrift">0.00</strong>
+            <span>mean adjacent drift</span>
+          </div>
+          <div class="metric-card">
+            <strong id="topologySpan">0.00</strong>
+            <span>field span</span>
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <label>Range Reading</label>
+          <p id="rangeSummary" class="subtle"></p>
+        </div>
+
+        <div class="detail-card">
+          <label>Model Note</label>
+          <p class="subtle">
+            2016 onward is informed by the concrete legislative prototype already built in this workspace.
+            1950-2015 is extended as a continuous historical field using era anchors and interpolated values,
+            so the app stays explorable at month, year, and decade scales.
+          </p>
+        </div>
+      </aside>
+
+      <section class="display">
+        <article class="panel theater">
+          <div class="theater-header">
+            <div>
+              <h2>Zero-Set Topology Field</h2>
+              <div class="legend">A trajectory through value-space, with each point treated as a local topology of the utopia implied by that date.</div>
+            </div>
+            <div class="legend" id="fieldLegend"></div>
+          </div>
+          <canvas id="fieldCanvas" width="920" height="500"></canvas>
+        </article>
+
+        <article class="panel detail">
+          <div>
+            <div class="detail-header">
+              <div>
+                <h2>Topology Relations</h2>
+                <div class="legend">Start, midpoint, and end contours displayed upon the same value manifold.</div>
+              </div>
+            </div>
+            <canvas id="radarCanvas" width="700" height="480"></canvas>
+            <div class="topology-legend">
+              <span><i class="dot" style="background:#8fd3ff"></i>range start</span>
+              <span><i class="dot" style="background:#f2d49b"></i>range midpoint</span>
+              <span><i class="dot" style="background:#8bf5d2"></i>range end</span>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <div class="detail-header">
+              <div>
+                <h2>Selected Topology</h2>
+                <div class="legend" id="selectedLabel">Hover the field to inspect a topology.</div>
+              </div>
+            </div>
+            <p id="selectedNarrative" class="subtle"></p>
+            <div class="value-list" id="valueList"></div>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <div class="footer-note">
+      Liberty is used as the visual and analytical anchor here: brighter bands, stronger atmospheric glow,
+      and the primary horizontal thrust of the field all lean toward how open a period’s legislation appears
+      to imagine social choice, recognition, and self-direction. The topologies are relational rather than
+      absolute: they matter by how they bend toward or away from one another.
+    </div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

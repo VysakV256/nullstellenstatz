@@ -1,0 +1,130 @@
+[
+  {
+    "year": 2016,
+    "bill": "H.R.34",
+    "public_law": "114-255",
+    "title": "21st Century Cures Act",
+    "summary": "Accelerates biomedical research, updates drug and device regulation, expands mental health programs, and supports medical innovation and interoperability in health systems.",
+    "source_url": "https://www.congress.gov/bill/114th-congress/house-bill/34"
+  },
+  {
+    "year": 2017,
+    "bill": "H.R.1",
+    "public_law": "115-97",
+    "title": "Tax Cuts and Jobs Act",
+    "summary": "Restructures individual and corporate taxation, reduces tax rates, changes deductions and credits, and emphasizes growth, investment, and business competitiveness.",
+    "source_url": "https://www.congress.gov/bill/115th-congress/house-bill/1"
+  },
+  {
+    "year": 2018,
+    "bill": "H.R.2",
+    "public_law": "115-334",
+    "title": "Agriculture Improvement Act of 2018",
+    "summary": "Reauthorizes farm, nutrition, conservation, rural development, forestry, research, energy, and crop insurance programs while supporting food systems and underserved producers.",
+    "source_url": "https://www.congress.gov/bill/115th-congress/house-bill/2"
+  },
+  {
+    "year": 2018,
+    "bill": "S.756",
+    "public_law": "115-391",
+    "title": "First Step Act of 2018",
+    "summary": "Expands prison and sentencing reform, risk reduction programming, earned time credits, and reentry support with a focus on justice, dignity, and public safety.",
+    "source_url": "https://www.congress.gov/bill/115th-congress/senate-bill/756"
+  },
+  {
+    "year": 2019,
+    "bill": "S.47",
+    "public_law": "116-9",
+    "title": "John D. Dingell, Jr. Conservation, Management, and Recreation Act",
+    "summary": "Designates public lands protections, conservation areas, water and recreation provisions, and resource stewardship measures for long-term environmental management.",
+    "source_url": "https://www.congress.gov/bill/116th-congress/senate-bill/47"
+  },
+  {
+    "year": 2020,
+    "bill": "H.R.748",
+    "public_law": "116-136",
+    "title": "CARES Act",
+    "summary": "Provides large-scale emergency economic relief, unemployment support, health funding, business assistance, and fiscal stabilization in response to the COVID-19 pandemic.",
+    "source_url": "https://www.congress.gov/bill/116th-congress/house-bill/748"
+  },
+  {
+    "year": 2020,
+    "bill": "H.R.1957",
+    "public_law": "116-152",
+    "title": "Great American Outdoors Act",
+    "summary": "Permanently funds the Land and Water Conservation Fund and supports deferred maintenance for national parks and public lands infrastructure.",
+    "source_url": "https://www.congress.gov/bill/116th-congress/house-bill/1957"
+  },
+  {
+    "year": 2021,
+    "bill": "H.R.1319",
+    "public_law": "117-2",
+    "title": "American Rescue Plan Act of 2021",
+    "summary": "Delivers direct relief payments, unemployment and child support expansion, state and local fiscal support, vaccination resources, and public health recovery funding.",
+    "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/1319"
+  },
+  {
+    "year": 2021,
+    "bill": "H.R.3684",
+    "public_law": "117-58",
+    "title": "Infrastructure Investment and Jobs Act",
+    "summary": "Funds transportation, broadband, energy, water, and resilience infrastructure with an emphasis on safety, economic capacity, and long-run national modernization.",
+    "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/3684"
+  },
+  {
+    "year": 2022,
+    "bill": "H.R.4346",
+    "public_law": "117-167",
+    "title": "CHIPS and Science Act",
+    "summary": "Supports semiconductor manufacturing, scientific research, innovation ecosystems, and technology competitiveness through industrial policy and federal investment.",
+    "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/4346"
+  },
+  {
+    "year": 2022,
+    "bill": "H.R.5376",
+    "public_law": "117-169",
+    "title": "Inflation Reduction Act of 2022",
+    "summary": "Uses tax, energy, climate, health, and deficit measures to reduce emissions, lower some health costs, strengthen domestic energy systems, and support resilience.",
+    "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/5376"
+  },
+  {
+    "year": 2022,
+    "bill": "H.R.8404",
+    "public_law": "117-228",
+    "title": "Respect for Marriage Act",
+    "summary": "Requires federal and interstate recognition of valid marriages and protects legal status for same-sex and interracial couples.",
+    "source_url": "https://www.congress.gov/bill/117th-congress/house-bill/8404"
+  },
+  {
+    "year": 2023,
+    "bill": "H.R.3746",
+    "public_law": "118-5",
+    "title": "Fiscal Responsibility Act of 2023",
+    "summary": "Raises the debt ceiling while setting caps and enforcement rules for federal spending, permitting reform, and budget management.",
+    "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/3746"
+  },
+  {
+    "year": 2024,
+    "bill": "H.R.3935",
+    "public_law": "118-63",
+    "title": "FAA Reauthorization Act of 2024",
+    "summary": "Reauthorizes aviation programs and addresses air safety, workforce needs, consumer protections, infrastructure, and modernization of the national airspace system.",
+    "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/3935"
+  },
+  {
+    "year": 2025,
+    "bill": "S.5",
+    "public_law": "119-1",
+    "title": "Laken Riley Act",
+    "summary": "Requires detention of certain non-citizens accused of specified property crimes and expands state standing in some immigration-enforcement disputes.",
+    "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5"
+  },
+  {
+    "year": 2025,
+    "bill": "S.146",
+    "public_law": "119-12",
+    "title": "TAKE IT DOWN Act",
+    "summary": "Prohibits certain nonconsensual intimate imagery online, including AI-generated deepfakes, and requires covered platforms to remove reported material promptly.",
+    "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/146"
+  }
+]
