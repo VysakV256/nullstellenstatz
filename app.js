@@ -11,6 +11,122 @@ const VALUES = [
 ];
 
 const CURRENT_MONTH = "2026-04";
+const LEGISLATION_DB_PATH = "./data/legislation_db.json";
+
+const CATEGORY_PROFILES = {
+  all: {
+    label: "All Domains",
+    weights: {
+      liberty: 1,
+      equity: 1,
+      dignity: 1,
+      safety: 1,
+      sustainability: 1,
+      transparency: 1,
+      autonomy: 1,
+      prosperity: 1,
+      justice: 1,
+    },
+  },
+  climate: {
+    label: "Climate",
+    weights: {
+      liberty: 0.9,
+      equity: 1.1,
+      dignity: 1,
+      safety: 1,
+      sustainability: 1.8,
+      transparency: 1.1,
+      autonomy: 0.9,
+      prosperity: 1.2,
+      justice: 1.1,
+    },
+  },
+  tech: {
+    label: "Tech",
+    weights: {
+      liberty: 1.2,
+      equity: 1,
+      dignity: 1.1,
+      safety: 0.95,
+      sustainability: 0.9,
+      transparency: 1.4,
+      autonomy: 1.35,
+      prosperity: 1.15,
+      justice: 0.95,
+    },
+  },
+  economy: {
+    label: "Economy",
+    weights: {
+      liberty: 1.05,
+      equity: 0.95,
+      dignity: 0.9,
+      safety: 0.95,
+      sustainability: 0.9,
+      transparency: 1,
+      autonomy: 1.05,
+      prosperity: 1.6,
+      justice: 0.95,
+    },
+  },
+  health: {
+    label: "Health",
+    weights: {
+      liberty: 0.95,
+      equity: 1.2,
+      dignity: 1.35,
+      safety: 1.4,
+      sustainability: 1,
+      transparency: 1.05,
+      autonomy: 1,
+      prosperity: 0.9,
+      justice: 1.1,
+    },
+  },
+  justice: {
+    label: "Justice",
+    weights: {
+      liberty: 1.1,
+      equity: 1.2,
+      dignity: 1.15,
+      safety: 1.05,
+      sustainability: 0.9,
+      transparency: 1.05,
+      autonomy: 1,
+      prosperity: 0.9,
+      justice: 1.5,
+    },
+  },
+  security: {
+    label: "Security",
+    weights: {
+      liberty: 0.85,
+      equity: 0.95,
+      dignity: 0.95,
+      safety: 1.6,
+      sustainability: 0.9,
+      transparency: 1.2,
+      autonomy: 0.85,
+      prosperity: 1.1,
+      justice: 1.2,
+    },
+  },
+  infrastructure: {
+    label: "Infrastructure",
+    weights: {
+      liberty: 0.95,
+      equity: 1,
+      dignity: 0.95,
+      safety: 1.25,
+      sustainability: 1.2,
+      transparency: 1.15,
+      autonomy: 0.95,
+      prosperity: 1.3,
+      justice: 0.95,
+    },
+  },
+};
 
 const ERA_ANCHORS = [
   {
@@ -110,6 +226,18 @@ const ERA_ANCHORS = [
   },
 ];
 
+const VALUE_KEYWORDS = {
+  liberty: ["freedom", "liberty", "rights", "choice", "recognition", "marriage", "consumer protections"],
+  equity: ["underserved", "fair", "equality", "same-sex", "interracial", "child support", "state and local"],
+  dignity: ["dignity", "mental health", "reentry", "human", "respect", "nonconsensual", "intimate"],
+  safety: ["safety", "public safety", "health", "pandemic", "vaccination", "air safety", "detention", "crime"],
+  sustainability: ["climate", "conservation", "environment", "energy", "resilience", "public lands", "water", "emissions"],
+  transparency: ["interoperability", "regulation", "budget", "enforcement", "consumer protections", "management", "standing"],
+  autonomy: ["choice", "reentry", "recognition", "states", "local", "platforms", "remove"],
+  prosperity: ["growth", "investment", "business", "economic", "jobs", "manufacturing", "infrastructure", "competitiveness", "innovation"],
+  justice: ["justice", "sentencing", "prison", "detention", "recognition", "legal", "rights", "due process"],
+};
+
 const MONTH_INDEX = (monthString) => {
   const [year, month] = monthString.split("-").map(Number);
   return year * 12 + (month - 1);
@@ -128,6 +256,16 @@ const normalize = (object) => {
     normalized[value.key] = object[value.key] / total;
   });
   return normalized;
+};
+
+const applyCategoryLens = (values, categoryKey) => {
+  const profile = CATEGORY_PROFILES[categoryKey] || CATEGORY_PROFILES.all;
+  const adjusted = {};
+  VALUES.forEach((value) => {
+    const weight = profile.weights[value.key] ?? 1;
+    adjusted[value.key] = values[value.key] * weight;
+  });
+  return normalize(adjusted);
 };
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -221,6 +359,63 @@ const enrichPoint = (point) => {
   };
 };
 
+const countKeywordHits = (text, keyword) => {
+  const pattern = new RegExp(`\\b${keyword.toLowerCase()}\\b`, "g");
+  const matches = text.toLowerCase().match(pattern);
+  return matches ? matches.length : 0;
+};
+
+const valueVectorFromText = (text) => {
+  const scores = {};
+  VALUES.forEach((value) => {
+    scores[value.key] = 1;
+    (VALUE_KEYWORDS[value.key] || []).forEach((keyword) => {
+      scores[value.key] += countKeywordHits(text, keyword);
+    });
+  });
+  return normalize(scores);
+};
+
+const buildLegislationIndex = (laws) => {
+  const index = new Map();
+  laws.forEach((law) => {
+    const month = law.date;
+    if (!index.has(month)) {
+      index.set(month, []);
+    }
+    index.get(month).push(law);
+  });
+  return index;
+};
+
+const categoryFilter = (laws, category) => {
+  if (category === "all") {
+    return laws;
+  }
+  return laws.filter((law) => (law.categories || []).includes(category));
+};
+
+const legislationBlend = (baseValues, laws, category) => {
+  const relevant = categoryFilter(laws, category);
+  if (!relevant.length) {
+    return { values: baseValues, density: 0, titles: [] };
+  }
+
+  const vectors = relevant.map((law) =>
+    valueVectorFromText(`${law.title}. ${law.summary}`)
+  );
+  const mean = {};
+  VALUES.forEach((value) => {
+    mean[value.key] = vectors.reduce((sum, vector) => sum + vector[value.key], 0) / vectors.length;
+  });
+
+  const blended = {};
+  VALUES.forEach((value) => {
+    blended[value.key] = baseValues[value.key] * 0.4 + mean[value.key] * 0.6;
+  });
+  return { values: normalize(blended), density: relevant.length, titles: relevant.map((law) => law.title) };
+};
+
 const aggregateWindow = (timeline, startIndex, endIndex, granularity) => {
   const filtered = timeline.filter((point) => point.index >= startIndex && point.index <= endIndex);
   if (!filtered.length) {
@@ -304,12 +499,15 @@ const formatMonthForHumans = (monthString) => {
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 };
 
-const timeline = buildMonthlyTimeline();
+let timeline = [];
+let legislationIndex = new Map();
+let legislationCatalog = [];
 
 const state = {
   granularity: "month",
   startMonth: "1950-01",
   endMonth: CURRENT_MONTH,
+  category: "all",
   data: [],
   hoveredIndex: null,
   pinnedLabels: [],
@@ -329,11 +527,14 @@ const libertyMean = document.getElementById("libertyMean");
 const utopiaDrift = document.getElementById("utopiaDrift");
 const topologySpan = document.getElementById("topologySpan");
 const heroRange = document.getElementById("heroRange");
+const categorySelect = document.getElementById("categorySelect");
+const dataDensity = document.createElement("div");
 
 startMonthInput.max = CURRENT_MONTH;
 endMonthInput.max = CURRENT_MONTH;
 startMonthInput.value = state.startMonth;
 endMonthInput.value = state.endMonth;
+categorySelect.value = state.category;
 
 const resizeCanvas = (canvas) => {
   const ratio = window.devicePixelRatio || 1;
@@ -349,7 +550,18 @@ const resizeCanvas = (canvas) => {
 const getRangeData = () => {
   const startIndex = MONTH_INDEX(state.startMonth);
   const endIndex = MONTH_INDEX(state.endMonth);
-  return aggregateWindow(timeline, startIndex, endIndex, state.granularity);
+  return aggregateWindow(timeline, startIndex, endIndex, state.granularity).map((point) => {
+    const monthKey = point.month;
+    const laws = legislationIndex.get(monthKey) || [];
+    const { values, density, titles } = legislationBlend(point.values, laws, state.category);
+    return enrichPoint({
+      ...point,
+      values,
+      note: `${point.note} Lens: ${CATEGORY_PROFILES[state.category].label}.`,
+      density,
+      titles,
+    });
+  });
 };
 
 const relationSlices = (data) => {
@@ -587,7 +799,8 @@ const updateDetails = (data) => {
   }
 
   selectedLabel.textContent = `${selected.label} topology`;
-  selectedNarrative.textContent = `${selected.note} ${selected.summary}`;
+  const titles = selected.titles && selected.titles.length ? `Matched laws: ${selected.titles.slice(0, 3).join(", ")}.` : "No matched laws in this month.";
+  selectedNarrative.textContent = `${selected.note} ${selected.summary} ${titles}`;
   valueList.innerHTML = VALUES
     .map((value) => {
       const amount = selected.values[value.key];
@@ -610,16 +823,18 @@ const updateSummary = (data) => {
   const drifts = data.slice(1).map((point, index) => distance(point, data[index]));
   const meanDrift = drifts.reduce((sum, value) => sum + value, 0) / Math.max(1, drifts.length);
   const span = distance(first, last);
+  const totalLaws = data.reduce((sum, point) => sum + (point.density || 0), 0);
 
   pointCount.textContent = String(data.length);
   libertyMean.textContent = meanLiberty.toFixed(2);
   utopiaDrift.textContent = meanDrift.toFixed(2);
   topologySpan.textContent = span.toFixed(2);
+  dataDensity.textContent = `${totalLaws} matched laws in range`;
 
   heroRange.textContent = `${first.label} → ${last.label}`;
-  rangeSummary.textContent = `${formatMonthForHumans(state.startMonth)} through ${formatMonthForHumans(state.endMonth)} sampled by ${state.granularity}. The dominant arc runs from ${first.orderedValues[0].label.toLowerCase()} at the opening edge toward ${last.orderedValues[0].label.toLowerCase()} at the closing edge, with a total topology span of ${span.toFixed(2)}.`;
+  rangeSummary.textContent = `${formatMonthForHumans(state.startMonth)} through ${formatMonthForHumans(state.endMonth)} sampled by ${state.granularity}. Category lens: ${CATEGORY_PROFILES[state.category].label}. The dominant arc runs from ${first.orderedValues[0].label.toLowerCase()} at the opening edge toward ${last.orderedValues[0].label.toLowerCase()} at the closing edge, with a total topology span of ${span.toFixed(2)}.`;
 
-  fieldLegend.textContent = `Start: ${first.label} / End: ${last.label}`;
+  fieldLegend.textContent = `Start: ${first.label} / End: ${last.label} · ${CATEGORY_PROFILES[state.category].label}`;
 };
 
 const render = () => {
@@ -640,6 +855,13 @@ const setGranularity = (grain) => {
   document.querySelectorAll("#granularitySwitch button").forEach((button) => {
     button.classList.toggle("active", button.dataset.grain === grain);
   });
+  state.hoveredIndex = null;
+  state.pinnedLabels = [];
+  render();
+};
+
+const setCategory = (category) => {
+  state.category = category;
   state.hoveredIndex = null;
   state.pinnedLabels = [];
   render();
@@ -670,6 +892,9 @@ const clampRange = () => {
 
 startMonthInput.addEventListener("input", clampRange);
 endMonthInput.addEventListener("input", clampRange);
+categorySelect.addEventListener("change", (event) => {
+  setCategory(event.target.value);
+});
 
 fieldCanvas.addEventListener("mousemove", (event) => {
   const rect = fieldCanvas.getBoundingClientRect();
@@ -737,4 +962,35 @@ fieldCanvas.addEventListener("click", (event) => {
 
 window.addEventListener("resize", render);
 
-render();
+const init = async () => {
+  try {
+    const response = await fetch(LEGISLATION_DB_PATH);
+    const payload = await response.json();
+    legislationCatalog = payload.laws || [];
+    legislationIndex = buildLegislationIndex(legislationCatalog);
+  } catch (error) {
+    legislationCatalog = [];
+    legislationIndex = new Map();
+  }
+
+  timeline = buildMonthlyTimeline();
+  const metricCards = document.querySelector(".metric-grid");
+  if (metricCards && !dataDensity.parentElement) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "metric-card";
+    const strong = document.createElement("strong");
+    strong.id = "lawDensity";
+    strong.textContent = "0";
+    wrapper.appendChild(strong);
+    const span = document.createElement("span");
+    span.textContent = "matched laws";
+    wrapper.appendChild(span);
+    metricCards.appendChild(wrapper);
+    dataDensity.id = "lawDensity";
+    wrapper.replaceChild(dataDensity, strong);
+  }
+
+  render();
+};
+
+init();

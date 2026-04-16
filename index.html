@@ -268,6 +268,15 @@
       font: inherit;
     }
 
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(7, 18, 35, 0.72);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
     .range-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -533,6 +542,20 @@
             <button data-grain="year">Year</button>
             <button data-grain="decade">Decade</button>
           </div>
+        </div>
+
+        <div class="control-group">
+          <label for="categorySelect">Policy Category</label>
+          <select id="categorySelect">
+            <option value="all">All Domains</option>
+            <option value="climate">Climate</option>
+            <option value="tech">Tech</option>
+            <option value="economy">Economy</option>
+            <option value="health">Health</option>
+            <option value="justice">Justice</option>
+            <option value="security">Security</option>
+            <option value="infrastructure">Infrastructure</option>
+          </select>
         </div>
 
         <div class="metric-grid">
